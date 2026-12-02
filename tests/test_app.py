@@ -38,12 +38,32 @@ def test_flujo_completo(app):
     assert len(at.get("download_button")) == 0
 
 
-def test_sin_archivo_pide_cargarlo(monkeypatch, tmp_path):
+def test_sin_datos_no_permite_subir_archivo(monkeypatch, tmp_path):
     monkeypatch.setenv("PQRS_RUTA_RESULTADOS", str(tmp_path / "no_existe.parquet"))
+    monkeypatch.delenv("PQRS_DATOS_URL", raising=False)
     monkeypatch.delenv("PQRS_PASSWORD", raising=False)
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
-    assert any("Cárguelo" in w.value for w in at.warning)
+    assert any("administrador" in e.value for e in at.error)
+    assert len(at.get("file_uploader")) == 0  # los usuarios nunca suben la base
+    assert len(at.text_input) == 0
+
+
+def test_datos_desde_almacenamiento_remoto(monkeypatch, tmp_path, parquet_sintetico):
+    monkeypatch.setenv("PQRS_RUTA_RESULTADOS", str(tmp_path / "no_existe.parquet"))
+    monkeypatch.setenv("PQRS_DATOS_URL", parquet_sintetico.as_uri())  # file:// simula la URL privada
+    monkeypatch.delenv("PQRS_PASSWORD", raising=False)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    assert any("1 registros" in s.value for s in at.success)
+
+
+def test_error_remoto_no_expone_url(tmp_path):
+    from pqrs_core import descargar_parquet
+    url = (tmp_path / "no_existe.parquet").as_uri()
+    with pytest.raises(RuntimeError) as info:
+        descargar_parquet(url, token="secreto")
+    assert url not in str(info.value) and "secreto" not in str(info.value)
 
 
 def test_contrasena(monkeypatch, parquet_sintetico):

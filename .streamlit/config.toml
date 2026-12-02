@@ -3,8 +3,8 @@
 gatherUsageStats = false
 
 [server]
-# Tamaño máximo de archivos subidos (MB): imágenes de evidencia y, si aplica, el parquet de resultados
-maxUploadSize = 50
+# Tamaño máximo de archivos subidos (MB): solo imágenes de evidencia
+maxUploadSize = 20
 
 [client]
 # Ocultar detalles técnicos de errores a los usuarios finales

@@ -1,0 +1,23 @@
+# Nunca incluir datos personales en la imagen
+datos/
+*.parquet
+*.xlsx
+*.xls
+*.csv
+
+# Secretos locales
+.streamlit/secrets.toml
+.env
+
+# Archivos que la app no necesita en ejecución
+.git/
+.github/
+tests/
+scripts/
+proyeccionpqrs_26_1/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+~$*

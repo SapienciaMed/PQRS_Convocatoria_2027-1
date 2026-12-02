@@ -29,6 +29,7 @@ tests/                    Pruebas automáticas con datos sintéticos
 .streamlit/config.toml    Configuración de Streamlit
 .streamlit/secrets.toml.example  Ejemplo de secretos (la contraseña real nunca se versiona)
 .github/workflows/pruebas.yml    CI: bloquea archivos de datos y corre las pruebas
+Dockerfile, .dockerignore, cloudbuild.yaml  Imagen y despliegue en Google Cloud Run
 ```
 
 ## Ejecución local
@@ -51,7 +52,8 @@ Coloque `Resultados_Linea_pregrado_2027-1.parquet` en `datos/` y ejecute:
 streamlit run pqrs.py
 ```
 
-Si el parquet no está en `datos/`, la app permite subirlo desde la propia interfaz.
+Los usuarios nunca suben la base: si el parquet no está en `datos/` (ni configurado como se indica
+en *Configuración*), la app muestra un aviso para contactar al administrador.
 
 ### Regenerar el parquet desde el Excel
 
@@ -81,6 +83,12 @@ Las pruebas usan datos sintéticos; no necesitan la base real.
 |---|---|---|
 | `PQRS_RUTA_RESULTADOS` (variable de entorno) | Ruta del parquet de resultados | `datos/Resultados_Linea_pregrado_2027-1.parquet` |
 | `password` en `.streamlit/secrets.toml` o `PQRS_PASSWORD` | Contraseña de acceso a la app | Sin contraseña |
+| `datos_url` o `PQRS_DATOS_URL` | URL privada de donde se descarga el parquet si no existe el archivo local | Sin URL |
+| `datos_token` o `PQRS_DATOS_TOKEN` | Token de solo lectura para esa URL (se envía como `Authorization: Bearer`) | Sin token |
+
+Orden de carga: primero el archivo local; si no existe, la URL. La descarga queda en caché 60
+minutos, así que una base actualizada en el almacenamiento se refleja como máximo una hora después
+(o de inmediato al reiniciar la app).
 
 Para activar la contraseña en local copie `.streamlit/secrets.toml.example` como
 `.streamlit/secrets.toml` y cambie el valor. Ese archivo está excluido de git.
@@ -97,19 +105,74 @@ Para activar la contraseña en local copie `.streamlit/secrets.toml.example` com
 
 ## Despliegue (guía para el administrador de la nube)
 
-1. Clonar el repositorio privado.
-2. Instalar dependencias con `pip install -r requirements.txt` (Python 3.12).
-3. Entregar el parquet por un canal seguro y ubicarlo en `datos/` o en otra ruta indicada con
-   `PQRS_RUTA_RESULTADOS`. Fuera del repositorio es preferible, para que una actualización del
-   código no lo toque.
-4. Definir la contraseña con `PQRS_PASSWORD` o con `password` en los secretos de la plataforma.
-5. Iniciar la app con `streamlit run pqrs.py --server.port <puerto>`. En un servidor propio se
-   recomienda ponerla detrás de un proxy con HTTPS.
+La base de resultados la provee siempre el servidor. Los usuarios no pueden subirla.
 
-**Streamlit Community Cloud.** Conectar el repositorio privado, archivo principal `pqrs.py`,
-Python 3.12, y en *Advanced settings → Secrets* poner `password = "..."`. Como el parquet no está
-en el repositorio, quien use la app debe subirlo desde la interfaz en cada sesión. Si se prefiere
-eso, compartir la app solo con los correos autorizados (*Share → Invite viewers*).
+### Google Cloud Run (el que usa Sapiencia)
+
+`cloudbuild.yaml` construye la imagen con el `Dockerfile` y la despliega en Cloud Run. La imagen
+**no** contiene la base de resultados (`.dockerignore` la excluye). La base se monta desde un
+bucket privado de Cloud Storage. Esto se configura una sola vez, porque los siguientes
+`gcloud run deploy` de Cloud Build conservan los volúmenes, variables y secretos del servicio.
+
+1. Crear un bucket privado en la misma región (`us-central1`) y subir el parquet:
+
+   ```bash
+   gcloud storage buckets create gs://<BUCKET> --location=us-central1 --uniform-bucket-level-access --public-access-prevention
+   gcloud storage cp Resultados_Linea_pregrado_2027-1.parquet gs://<BUCKET>/
+   ```
+2. Dar lectura del bucket a la cuenta de servicio con la que corre el servicio de Cloud Run:
+
+   ```bash
+   gcloud storage buckets add-iam-policy-binding gs://<BUCKET> --member=serviceAccount:<CUENTA_DE_SERVICIO> --role=roles/storage.objectViewer
+   ```
+3. (Recomendado) Guardar la contraseña de la app en Secret Manager y dar a la misma cuenta de
+   servicio el rol `roles/secretmanager.secretAccessor`:
+
+   ```bash
+   printf '%s' '<CONTRASEÑA>' | gcloud secrets create pqrs-password --data-file=-
+   ```
+4. Montar el bucket y apuntar la app al archivo:
+
+   ```bash
+   gcloud run services update <SERVICIO> --region=us-central1 \
+     --add-volume=name=datos,type=cloud-storage,bucket=<BUCKET>,readonly=true \
+     --add-volume-mount=volume=datos,mount-path=/datos \
+     --update-env-vars=PQRS_RUTA_RESULTADOS=/datos/Resultados_Linea_pregrado_2027-1.parquet \
+     --update-secrets=PQRS_PASSWORD=pqrs-password:latest
+   ```
+
+Para **actualizar la base** basta con volver a ejecutar `gcloud storage cp` sobre el mismo nombre.
+La app detecta el cambio por la fecha de modificación y recarga los datos sin redesplegar.
+
+Si el contenedor no puede leer el archivo montado por permisos de usuario, agregue a la opción
+`--add-volume` el parámetro `mount-options="uid=1000;gid=1000"`. El usuario `appuser` de la imagen
+tiene uid 1000.
+
+### Otras plataformas
+
+**Servidor propio.** Instalar con `pip install -r requirements.txt` (Python 3.12). Ubicar el parquet
+fuera del repositorio e indicarlo con `PQRS_RUTA_RESULTADOS`. Definir `PQRS_PASSWORD` y ejecutar
+`streamlit run pqrs.py --server.port <puerto>` detrás de un proxy con HTTPS.
+
+**Streamlit Community Cloud** (no permite copiar archivos al servidor):
+
+1. Crear un repositorio **privado aparte, solo para datos** (por ejemplo `pqrs-datos-2027-1`) y
+   subir allí el parquet. Así el repositorio de código sigue sin datos.
+2. Crear un *fine-grained personal access token* con acceso únicamente a ese repositorio,
+   permiso *Contents: Read-only* y fecha de vencimiento al cierre de la convocatoria.
+3. En la app: *Settings → Secrets*:
+
+   ```toml
+   password = "..."
+   datos_url = "https://api.github.com/repos/<organizacion>/pqrs-datos-2027-1/contents/Resultados_Linea_pregrado_2027-1.parquet"
+   datos_token = "github_pat_..."
+   ```
+4. Guardar y reiniciar la app (*Reboot app*). Compartirla solo con los correos autorizados
+   (*Share → Invite viewers*).
+
+Sirve igual cualquier almacenamiento privado que entregue el archivo por URL (S3 o Azure con URL
+firmada, por ejemplo; en ese caso no hace falta `datos_token`). La API de contenidos de GitHub
+admite archivos de hasta 100 MB.
 
 **Actualizar la base durante la convocatoria.** Basta con reemplazar el parquet. La app detecta el
 cambio por la fecha de modificación del archivo y recarga los datos sin reiniciarse.

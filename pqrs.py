@@ -12,7 +12,7 @@ import streamlit as st
 
 from pqrs_core import (
     ARCHIVO_RESULTADOS, PERIODO_CONVOCATORIA, TIPOS_CON_DOS_IMAGENES, TIPOS_DOCUMENTO,
-    fecha_corta, fecha_larga, generar_documento, hoy_bogota, normalizar_documento,
+    descargar_parquet, fecha_corta, fecha_larga, generar_documento, hoy_bogota, normalizar_documento,
     preparar_datos, ruta_resultados, sanear_nombre_archivo,
 )
 
@@ -48,32 +48,40 @@ def verificar_acceso():
     st.stop()
 
 
-# Carga de datos (la caché depende de la ruta y la fecha de modificación, o del contenido subido)
-@st.cache_data
+# Carga de datos. La base nunca la suben los usuarios: la configura el administrador.
+#  1) Archivo en el servidor: PQRS_RUTA_RESULTADOS o datos/<ARCHIVO_RESULTADOS>
+#     (la caché depende de la fecha de modificación, así que reemplazar el archivo basta).
+#  2) Almacenamiento privado: secreto 'datos_url' (y 'datos_token' si requiere autenticación).
+#     Se descarga una vez y se guarda en caché por MINUTOS_CACHE_REMOTA minutos.
+MINUTOS_CACHE_REMOTA = 60
+
+
+@st.cache_data(show_spinner="Cargando base de resultados...")
 def cargar_datos(ruta_parquet: str, fecha_modificacion: float):
     return preparar_datos(pd.read_parquet(ruta_parquet))
 
 
-@st.cache_data
-def cargar_datos_subidos(contenido: bytes):
-    return preparar_datos(pd.read_parquet(BytesIO(contenido)))
+@st.cache_data(ttl=MINUTOS_CACHE_REMOTA * 60, show_spinner="Descargando base de resultados...")
+def cargar_datos_remotos(url: str, token: str | None):
+    return preparar_datos(pd.read_parquet(BytesIO(descargar_parquet(url, token))))
 
 
 def obtener_datos():
     ruta = ruta_resultados()
+    url = leer_secreto("datos_url")
     try:
         if ruta.exists():
-            return cargar_datos(str(ruta), ruta.stat().st_mtime), f"{ruta.name}"
-        # Sin archivo en el servidor: se permite subirlo (queda solo en la memoria de la sesión)
-        st.warning(f"⚠️ No se encontró {ARCHIVO_RESULTADOS} en el servidor. Cárguelo para continuar.")
-        archivo = st.file_uploader("Archivo de resultados (.parquet):", type=["parquet"], key="parquet_resultados")
-        if archivo is None:
-            st.stop()
-        return cargar_datos_subidos(archivo.getvalue()), archivo.name
+            return cargar_datos(str(ruta), ruta.stat().st_mtime), ruta.name
+        if url:
+            return cargar_datos_remotos(str(url), leer_secreto("datos_token")), ARCHIVO_RESULTADOS
+        st.error(
+            f"❌ La base de resultados de la convocatoria {PERIODO_CONVOCATORIA} no está disponible "
+            "en el servidor. Comuníquese con el administrador de la aplicación."
+        )
     except ValueError as e:
         st.error(f"❌ {e}")
     except Exception as e:
-        st.error(f"Error al cargar la base de datos: {e}")
+        st.error(f"❌ Error al cargar la base de resultados: {e}")
     return None, None
 
 

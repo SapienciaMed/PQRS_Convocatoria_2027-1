@@ -57,6 +57,30 @@ def ruta_resultados() -> Path:
     return Path(os.environ.get("PQRS_RUTA_RESULTADOS") or DIR_DATOS / ARCHIVO_RESULTADOS)
 
 
+def descargar_parquet(url: str, token: str | None = None, timeout: int = 120) -> bytes:
+    """Descarga el parquet desde un almacenamiento privado (URL configurada por el administrador).
+
+    Si hay token se envía como 'Authorization: Bearer <token>' (sirve para la API de GitHub,
+    raw.githubusercontent.com y la mayoría de servicios). Los errores no incluyen la URL,
+    porque puede contener credenciales.
+    """
+    from urllib.error import HTTPError, URLError
+    from urllib.request import Request, urlopen
+
+    encabezados = {"User-Agent": "pqrs-sapiencia"}
+    if token:
+        encabezados["Authorization"] = f"Bearer {token}"
+    if "api.github.com" in url:
+        encabezados["Accept"] = "application/vnd.github.raw"
+    try:
+        with urlopen(Request(url, headers=encabezados), timeout=timeout) as respuesta:
+            return respuesta.read()
+    except HTTPError as e:
+        raise RuntimeError(f"El almacenamiento de datos respondió con el código {e.code}.") from None
+    except URLError as e:
+        raise RuntimeError(f"No fue posible conectarse al almacenamiento de datos ({e.reason}).") from None
+
+
 def hoy_bogota() -> date:
     """Fecha actual en America/Bogota (UTC-5, sin horario de verano)."""
     try:
