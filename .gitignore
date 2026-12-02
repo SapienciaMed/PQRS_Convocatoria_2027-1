@@ -1,0 +1,39 @@
+# ── Datos de aspirantes: contienen información personal sensible (Ley 1581 de 2012).
+#    NUNCA deben subirse al repositorio. Van en datos/ (ver datos/README.md).
+datos/*
+!datos/README.md
+*.parquet
+*.xlsx
+*.xls
+*.csv
+
+# Repositorio anterior (2026-2) con historial que contiene datos: no forma parte de este repo
+proyeccionpqrs_26_1/
+
+# Oficios generados descargados localmente
+*.docx
+!plantillas/*.docx
+
+# Archivos temporales de Office (documento abierto)
+~$*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Notebooks de pruebas
+*.ipynb
+.ipynb_checkpoints/
+
+# Streamlit: secretos locales (contraseña, rutas)
+.streamlit/secrets.toml
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

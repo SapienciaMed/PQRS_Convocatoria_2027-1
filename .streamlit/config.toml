@@ -1,0 +1,11 @@
+[browser]
+# No enviar estadísticas de uso a Streamlit
+gatherUsageStats = false
+
+[server]
+# Tamaño máximo de archivos subidos (MB): imágenes de evidencia y, si aplica, el parquet de resultados
+maxUploadSize = 50
+
+[client]
+# Ocultar detalles técnicos de errores a los usuarios finales
+showErrorDetails = false

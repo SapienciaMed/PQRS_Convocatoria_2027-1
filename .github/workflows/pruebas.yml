@@ -1,0 +1,35 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bloquear archivos de datos personales
+        run: |
+          prohibidos=$(git ls-files | grep -iE '\.(parquet|xlsx|xls|csv)$' || true)
+          if [ -n "$prohibidos" ]; then
+            echo "::error::No se permiten archivos de datos en el repositorio:"
+            echo "$prohibidos"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Ejecutar pruebas (datos sintéticos)
+        run: python -m pytest -q

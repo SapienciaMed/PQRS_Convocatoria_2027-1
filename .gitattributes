@@ -1,0 +1,5 @@
+# Normalizar finales de línea del código y tratar plantillas Word como binarios
+* text=auto eol=lf
+*.docx binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,455 @@
+{
+ "descripcion": "Estructura (sin datos) de Resultados_Linea_pregrado_2026-2.parquet: nombre, tipo Arrow y si la columna tenía nulos.",
+ "columnas": [
+  {
+   "nombre": "id_usuario",
+   "tipo": "int64",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "periodo",
+   "tipo": "int64",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Nombre",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "fuente_ro",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "fuente_pp",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "fuente_escogida",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "TipoDocumento",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Documento",
+   "tipo": "int64",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Comuna",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Estrato_ro",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Estrato_pp",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "Estrato_unificado",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Telefono",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "Celular",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "CelularAlterno",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "Correo",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "ConfirmarCorreoElectrónico",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Estado_Formulario",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_a",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_b",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_c_pp",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_c_ro",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_abc",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_ac",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_d",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_e",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "hab_f",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "habilitado_pp",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "habilitado_ro",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "imp_a",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "imp_b_pp",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "imp_b_ro",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "imp_c",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "impedido_pp",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "impedido_ro",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "admitido_pp",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "admitido_ro",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Observaciones Presupuesto Participativo",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "RESULTADO CONVOCATORIA PP",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "punto_corte_pp",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Observaciones Recurso Ordinario",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "RESULTADO CONVOCATORIA RO",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "punto_corte_ro",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "fuente_no_paso",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "no_alcanza_ptc",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "comentario_ptc",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "cal_b_Cal_c",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_d",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_e",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_f",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_g",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_h",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_i",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_j",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_k",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_l",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "cal_total",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Link",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "IES",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "PROGRAMA",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "_136_ModalidadCréditoRecursosPP",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "_137_ModalidadCréditoCondonableRecursosOrdinarios",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "tipo_estrato",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Sexo",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "OrientacionSexual",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "IdentidadGenero",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "DepNacimineto",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "MunNacimiento",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "DepResidencia",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "MunResidencia",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "TiempoDistrito",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "TiempoComuna",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Barrio",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "Direccion",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "Sisben",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "IES_AC",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "PROG_AC",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "MOD_PROG",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "icfes",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "semestre_cursar",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "_134_CuentaPromedioAcumuladoDosPrimerosSemestres",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "promedio",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "comentario_bc",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "icfes_promedio",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "TIPO_ESTABLECIMIENTO",
+   "tipo": "string",
+   "admite_nulos": true
+  },
+  {
+   "nombre": "comentario_d",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "inst_egresa",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "comentario_vulnerabilidad",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "comentario_discapacidad",
+   "tipo": "string",
+   "admite_nulos": false
+  },
+  {
+   "nombre": "comentario_bonificacion",
+   "tipo": "string",
+   "admite_nulos": false
+  }
+ ]
+}
