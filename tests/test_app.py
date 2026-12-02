@@ -40,6 +40,7 @@ def test_flujo_completo(app):
 
 def test_sin_datos_no_permite_subir_archivo(monkeypatch, tmp_path):
     monkeypatch.setenv("PQRS_RUTA_RESULTADOS", str(tmp_path / "no_existe.parquet"))
+    monkeypatch.setenv("PQRS_RUTA_CIFRADO", str(tmp_path / "no_existe.enc"))
     monkeypatch.delenv("PQRS_DATOS_URL", raising=False)
     monkeypatch.delenv("PQRS_PASSWORD", raising=False)
     at = AppTest.from_file(APP, default_timeout=60).run()
@@ -51,6 +52,7 @@ def test_sin_datos_no_permite_subir_archivo(monkeypatch, tmp_path):
 
 def test_datos_desde_almacenamiento_remoto(monkeypatch, tmp_path, parquet_sintetico):
     monkeypatch.setenv("PQRS_RUTA_RESULTADOS", str(tmp_path / "no_existe.parquet"))
+    monkeypatch.setenv("PQRS_RUTA_CIFRADO", str(tmp_path / "no_existe.enc"))
     monkeypatch.setenv("PQRS_DATOS_URL", parquet_sintetico.as_uri())  # file:// simula la URL privada
     monkeypatch.delenv("PQRS_PASSWORD", raising=False)
     at = AppTest.from_file(APP, default_timeout=60).run()
@@ -74,4 +76,20 @@ def test_contrasena(monkeypatch, parquet_sintetico):
     at.text_input(key="clave_acceso").input("incorrecta").run()
     assert any("incorrecta" in e.value for e in at.error)
     at.text_input(key="clave_acceso").input("clave-de-prueba").run()
+    assert any("1 registros" in s.value for s in at.success)
+
+
+def test_datos_desde_base_cifrada(monkeypatch, tmp_path, parquet_sintetico):
+    # TEMPORAL: base cifrada incluida en el repositorio
+    from pqrs_core import cifrar_parquet, descifrar_parquet
+    cifrado = tmp_path / "resultados.enc"
+    cifrado.write_bytes(cifrar_parquet(parquet_sintetico.read_bytes()))
+    assert descifrar_parquet(cifrado.read_bytes()) == parquet_sintetico.read_bytes()
+
+    monkeypatch.setenv("PQRS_RUTA_RESULTADOS", str(tmp_path / "no_existe.parquet"))
+    monkeypatch.setenv("PQRS_RUTA_CIFRADO", str(cifrado))
+    monkeypatch.delenv("PQRS_DATOS_URL", raising=False)
+    monkeypatch.delenv("PQRS_PASSWORD", raising=False)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
     assert any("1 registros" in s.value for s in at.success)

@@ -107,6 +107,20 @@ Para activar la contraseña en local copie `.streamlit/secrets.toml.example` com
 
 La base de resultados la provee siempre el servidor. Los usuarios no pueden subirla.
 
+> ⚠️ **Contingencia temporal (diciembre de 2026).** Mientras se configura Cloud Storage, el
+> repositorio incluye la base cifrada `datos/resultados_2027-1.enc`, y la llave está en
+> `pqrs_core.py` (`CLAVE_CIFRADO_TEMPORAL`). La app la usa solo si no encuentra el parquet ni
+> `datos_url`. **No es una protección real**: cualquiera con acceso al repositorio puede descifrarla.
+> Para actualizarla, ejecute `python scripts/cifrar_parquet.py` y luego haga commit y push.
+>
+> **Retiro:**
+> 1. Configurar Cloud Storage (pasos de abajo).
+> 2. Borrar el `.enc`, `scripts/cifrar_parquet.py`, el bloque TEMPORAL de `pqrs_core.py` y `pqrs.py`,
+>    `cryptography` de `requirements.txt` y las excepciones de `.gitignore` y `.dockerignore`.
+> 3. Eliminar el archivo también del **historial** del repositorio, por ejemplo recreando el
+>    repositorio o con `git filter-repo --path datos/resultados_2027-1.enc --invert-paths`
+>    seguido de un force push, porque la llave queda en el historial.
+
 ### Google Cloud Run (el que usa Sapiencia)
 
 `cloudbuild.yaml` construye la imagen con el `Dockerfile` y la despliega en Cloud Run. La imagen

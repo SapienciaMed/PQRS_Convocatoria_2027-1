@@ -12,8 +12,8 @@ import streamlit as st
 
 from pqrs_core import (
     ARCHIVO_RESULTADOS, PERIODO_CONVOCATORIA, TIPOS_CON_DOS_IMAGENES, TIPOS_DOCUMENTO,
-    descargar_parquet, fecha_corta, fecha_larga, generar_documento, hoy_bogota, normalizar_documento,
-    preparar_datos, ruta_resultados, sanear_nombre_archivo,
+    descargar_parquet, descifrar_parquet, fecha_corta, fecha_larga, generar_documento, hoy_bogota,
+    normalizar_documento, preparar_datos, ruta_cifrado, ruta_resultados, sanear_nombre_archivo,
 )
 
 # Configuración inicial
@@ -61,6 +61,13 @@ def cargar_datos(ruta_parquet: str, fecha_modificacion: float):
     return preparar_datos(pd.read_parquet(ruta_parquet))
 
 
+@st.cache_data(show_spinner="Cargando base de resultados...")
+def cargar_datos_cifrados(ruta_cifrado: str, fecha_modificacion: float):
+    # TEMPORAL: base cifrada incluida en el repositorio (ver pqrs_core.ARCHIVO_CIFRADO)
+    with open(ruta_cifrado, "rb") as f:
+        return preparar_datos(pd.read_parquet(BytesIO(descifrar_parquet(f.read()))))
+
+
 @st.cache_data(ttl=MINUTOS_CACHE_REMOTA * 60, show_spinner="Descargando base de resultados...")
 def cargar_datos_remotos(url: str, token: str | None):
     return preparar_datos(pd.read_parquet(BytesIO(descargar_parquet(url, token))))
@@ -74,6 +81,9 @@ def obtener_datos():
             return cargar_datos(str(ruta), ruta.stat().st_mtime), ruta.name
         if url:
             return cargar_datos_remotos(str(url), leer_secreto("datos_token")), ARCHIVO_RESULTADOS
+        cifrado = ruta_cifrado()
+        if cifrado.exists():
+            return cargar_datos_cifrados(str(cifrado), cifrado.stat().st_mtime), ARCHIVO_RESULTADOS
         st.error(
             f"❌ La base de resultados de la convocatoria {PERIODO_CONVOCATORIA} no está disponible "
             "en el servidor. Comuníquese con el administrador de la aplicación."

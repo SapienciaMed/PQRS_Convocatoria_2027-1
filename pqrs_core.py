@@ -57,6 +57,33 @@ def ruta_resultados() -> Path:
     return Path(os.environ.get("PQRS_RUTA_RESULTADOS") or DIR_DATOS / ARCHIVO_RESULTADOS)
 
 
+# --- TEMPORAL (contingencia de producción) ------------------------------------------------------
+# Base cifrada dentro del repositorio con la llave en el código, para que la app funcione sin
+# configuración del servidor. NO es una protección real: quien tenga acceso al repositorio puede
+# descifrarla. Retirar en cuanto la base se monte desde Cloud Storage (ver README).
+ARCHIVO_CIFRADO = f"resultados_{PERIODO_CONVOCATORIA}.enc"
+CLAVE_CIFRADO_TEMPORAL = "0-BbvUVJPQGUtUnvIHKlGq3lVA5SJf2PxyPuc9ELZWQ="
+
+
+def ruta_cifrado() -> Path:
+    """Ruta de la base cifrada: variable PQRS_RUTA_CIFRADO o datos/<ARCHIVO_CIFRADO>."""
+    return Path(os.environ.get("PQRS_RUTA_CIFRADO") or DIR_DATOS / ARCHIVO_CIFRADO)
+
+
+def cifrar_parquet(contenido: bytes, clave: str = CLAVE_CIFRADO_TEMPORAL) -> bytes:
+    from cryptography.fernet import Fernet
+    return Fernet(clave.encode()).encrypt(contenido)
+
+
+def descifrar_parquet(contenido: bytes, clave: str = CLAVE_CIFRADO_TEMPORAL) -> bytes:
+    from cryptography.fernet import Fernet, InvalidToken
+    try:
+        return Fernet(clave.encode()).decrypt(contenido)
+    except InvalidToken:
+        raise RuntimeError("La base cifrada no corresponde a la llave configurada.") from None
+# -------------------------------------------------------------------------------------------------
+
+
 def descargar_parquet(url: str, token: str | None = None, timeout: int = 120) -> bytes:
     """Descarga el parquet desde un almacenamiento privado (URL configurada por el administrador).
 

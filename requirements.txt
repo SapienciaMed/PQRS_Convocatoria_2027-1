@@ -7,5 +7,7 @@ docxtpl==0.20.2
 python-docx==1.2.0
 num2words==0.5.14
 tzdata==2026.5
+# TEMPORAL: descifrado de la base incluida en el repositorio
+cryptography==51.0.0
 # Solo para scripts/generar_parquet.py (lectura del Excel de resultados)
 openpyxl==3.1.5

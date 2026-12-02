@@ -1,5 +1,7 @@
 # Nunca incluir datos personales en la imagen
-datos/
+datos/*
+# TEMPORAL: base cifrada para la contingencia de producción
+!datos/resultados_*.enc
 *.parquet
 *.xlsx
 *.xls

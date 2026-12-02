@@ -2,6 +2,8 @@
 #    NUNCA deben subirse al repositorio. Van en datos/ (ver datos/README.md).
 datos/*
 !datos/README.md
+# TEMPORAL: base cifrada para la contingencia de producción (retirar con Cloud Storage)
+!datos/resultados_*.enc
 *.parquet
 *.xlsx
 *.xls
