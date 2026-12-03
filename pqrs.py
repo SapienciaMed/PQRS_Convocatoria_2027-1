@@ -99,7 +99,7 @@ verificar_acceso()
 df, origen_datos = obtener_datos()
 
 if df is not None:
-    st.success(f"Base de datos de la convocatoria {PERIODO_CONVOCATORIA} cargada ({origen_datos}) con {len(df)} registros")
+    st.success(f"Base de datos de la convocatoria {PERIODO_CONVOCATORIA} cargada con {len(df)} registros")
 
     # Búsqueda por documento
     doc_busqueda = st.text_input("Ingrese el número de documento a buscar:")
